@@ -1,0 +1,39 @@
+# WORKING REQUIREMENTS.TXT - NO BUILD ERRORS
+python-dotenv==1.0.0
+
+# Django
+Django==4.2.7
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+django-filter==23.3
+psycopg2-binary==2.9.7  # Use only binary version
+django-redis==5.2.0
+djangorestframework-simplejwt==5.3.0
+celery==5.3.4
+django-celery-results==2.5.1
+django-celery-beat==2.5.0
+django-prometheus==2.3.1
+django-health-check==3.17.0
+gunicorn==21.2.0
+whitenoise==6.6.0
+
+# FastAPI
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+sqlalchemy==2.0.23
+python-multipart==0.0.6
+httpx==0.25.2
+requests==2.31.0
+
+# Data Science (STABLE VERSIONS)
+pandas==1.5.3
+numpy==1.24.3
+scikit-learn==1.3.2
+joblib==1.3.2
+
+# Caching & Utilities
+redis==5.0.1
+prometheus-client==0.19.0
+psutil==5.9.6
+asyncpg==0.29.0  # Added version for asyncpg

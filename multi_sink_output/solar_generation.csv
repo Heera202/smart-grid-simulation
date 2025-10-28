@@ -1,0 +1,11 @@
+timestamp,area_id,solar_generation_mw,solar_capacity_mw,capacity_factor,is_daylight
+2025-10-06 09:00:00,area_1_urban_metro,293.26,800,0.367,True
+2025-10-06 09:00:00,area_2_industrial,303.92,1200,0.253,True
+2025-10-06 10:00:00,area_1_urban_metro,651.64,800,0.815,True
+2025-10-06 10:00:00,area_2_industrial,551.38,1200,0.459,True
+2025-10-06 10:00:00,area_1_urban_metro,554.11,800,0.693,True
+2025-10-06 10:00:00,area_2_industrial,637.06,1200,0.531,True
+2025-10-06 10:00:00,area_1_urban_metro,365.49,800,0.457,True
+2025-10-06 10:00:00,area_2_industrial,418.25,1200,0.349,True
+2025-10-06 10:00:00,area_1_urban_metro,530.96,800,0.664,True
+2025-10-06 10:00:00,area_2_industrial,542.3,1200,0.452,True

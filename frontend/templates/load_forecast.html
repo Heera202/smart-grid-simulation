@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Load Forecast - Smart Grid</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+        select, button { padding: 10px 15px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
+        .btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; cursor: pointer; margin: 5px; }
+        .btn:hover { opacity: 0.9; }
+        .result { margin: 20px 0; padding: 20px; border-radius: 8px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .forecast-card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .peak-load { background: #fff3cd; border: 2px solid #ffc107; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f8f9fa; font-weight: bold; }
+        tr:hover { background: #f5f5f5; }
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+        .summary-card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
+        .summary-value { font-size: 1.5em; font-weight: bold; color: #667eea; }
+        .chart-container { height: 300px; margin: 20px 0; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 Load Forecasting</h1>
+        <p>Forecast electricity demand using AI models</p>
+        
+        <form method="get">
+            <div class="form-group">
+                <label for="hours">Forecast Period:</label>
+                <select id="hours" name="hours">
+                    <option value="24">24 Hours</option>
+                    <option value="48">48 Hours</option>
+                    <option value="72">72 Hours</option>
+                    <option value="168">7 Days (168 Hours)</option>
+                </select>
+                <button type="submit" class="btn">📊 Generate Forecast</button>
+            </div>
+        </form>
+
+        {% if forecast_result %}
+        <div class="result success">
+            <h2>📈 Load Forecast Results</h2>
+            
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-value">{{ forecast_result.total_load_mw|floatformat:0 }}</div>
+                    <div>Total Load (MW)</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-value">{{ forecast_result.peak_load.load_mw|floatformat:0 }}</div>
+                    <div>Peak Load (MW)</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-value">{{ forecast_result.forecasts|length }}</div>
+                    <div>Forecast Points</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-value">{{ forecast_result.model_used }}</div>
+                    <div>Model Used</div>
+                </div>
+            </div>
+
+            <div class="forecast-card peak-load">
+                <h3>🏆 Peak Load Analysis</h3>
+                <p><strong>Peak Load:</strong> {{ forecast_result.peak_load.load_mw|floatformat:2 }} MW</p>
+                <p><strong>Time of Peak:</strong> {{ forecast_result.peak_load.timestamp }}</p>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="forecastChart"></canvas>
+            </div>
+
+            <h3>📋 Detailed Forecast</h3>
+            <div style="max-height: 400px; overflow-y: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Load (MW)</th>
+                            <th>Date/Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for forecast in forecast_result.forecasts %}
+                        <tr>
+                            <td>Hour {{ forloop.counter }}</td>
+                            <td>{{ forecast.load_mw|floatformat:2 }}</td>
+                            <td>{{ forecast.timestamp }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script>
+            // Create forecast chart
+            const ctx = document.getElementById('forecastChart').getContext('2d');
+            const forecasts = {{ forecast_result.forecasts|safe }};
+            
+            const labels = forecasts.map((f, i) => `Hour ${i + 1}`);
+            const data = forecasts.map(f => f.load_mw);
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Load Forecast (MW)',
+                        data: data,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Load (MW)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Hours Ahead'
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+        {% endif %}
+
+        {% if error %}
+        <div class="result error">
+            <h3>❌ Error</h3>
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

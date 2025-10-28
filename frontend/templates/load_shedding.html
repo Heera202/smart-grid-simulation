@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Load Shedding - Smart Grid AI</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
+        .btn { display: inline-block; padding: 10px 20px; background: #dc3545; color: white; text-decoration: none; border-radius: 5px; margin: 5px; transition: background 0.3s; border: none; cursor: pointer; }
+        .btn:hover { background: #c82333; }
+        .btn-secondary { background: #6c757d; }
+        .btn-success { background: #28a745; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        .gauge { width: 200px; height: 200px; margin: 20px auto; position: relative; }
+        .risk-indicator { padding: 10px; border-radius: 5px; margin: 10px 0; text-align: center; font-weight: bold; }
+        .risk-low { background: #d4edda; color: #155724; border: 2px solid #28a745; }
+        .risk-medium { background: #fff3cd; color: #856404; border: 2px solid #ffc107; }
+        .risk-high { background: #f8d7da; color: #721c24; border: 2px solid #dc3545; }
+        .loading { display: none; text-align: center; padding: 20px; }
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #dc3545; border-radius: 50%; width: 40px; height: 40px; animation: spin 2s linear infinite; margin: 0 auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .back-btn { background: #6c757d; margin-bottom: 20px; }
+        .alert-box { padding: 15px; border-radius: 5px; margin: 10px 0; }
+        .alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .alert-warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .recommendation { padding: 10px; margin: 5px 0; background: #e9ecef; border-radius: 5px; border-left: 4px solid #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="btn back-btn">← Back to Dashboard</a>
+        
+        <div class="header">
+            <h1>🔌 Load Shedding Predictor</h1>
+            <p>AI-powered prediction of load shedding requirements to maintain grid stability</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>⚡ Grid Conditions Input</h2>
+                <form id="sheddingForm">
+                    <div class="form-group">
+                        <label for="gridFrequency">Grid Frequency (Hz):</label>
+                        <input type="number" id="gridFrequency" step="0.01" value="59.8" min="59.0" max="61.0">
+                        <small>Normal range: 59.8 - 60.2 Hz</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="voltageLevel">Voltage Level (per unit):</label>
+                        <input type="number" id="voltageLevel" step="0.01" value="0.95" min="0.8" max="1.2">
+                        <small>Normal range: 0.95 - 1.05 pu</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="generationCapacity">Available Generation (MW):</label>
+                        <input type="number" id="generationCapacity" value="5000" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loadDemand">Current Load Demand (MW):</label>
+                        <input type="number" id="loadDemand" value="5200" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reserveMargin">Reserve Margin (%):</label>
+                        <input type="number" id="reserveMargin" step="0.1" value="8.0" min="0" max="100">
+                        <small>Minimum required: 10-15%</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hour">Current Hour:</label>
+                        <select id="hour">
+                            <option value="0">12 AM</option>
+                            <option value="1">1 AM</option>
+                            <option value="2">2 AM</option>
+                            <option value="3">3 AM</option>
+                            <option value="4">4 AM</option>
+                            <option value="5">5 AM</option>
+                            <option value="6">6 AM</option>
+                            <option value="7">7 AM</option>
+                            <option value="8">8 AM</option>
+                            <option value="9">9 AM</option>
+                            <option value="10">10 AM</option>
+                            <option value="11">11 AM</option>
+                            <option value="12">12 PM</option>
+                            <option value="13">1 PM</option>
+                            <option value="14">2 PM</option>
+                            <option value="15">3 PM</option>
+                            <option value="16">4 PM</option>
+                            <option value="17">5 PM</option>
+                            <option value="18">6 PM</option>
+                            <option value="19">7 PM</option>
+                            <option value="20">8 PM</option>
+                            <option value="21">9 PM</option>
+                            <option value="22">10 PM</option>
+                            <option value="23">11 PM</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="isPeakHour"> Peak Hour (High Demand Period)
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn">Assess Load Shedding Risk</button>
+                    <button type="button" class="btn btn-secondary" onclick="loadCriticalScenario()">Load Critical Scenario</button>
+                    <button type="button" class="btn btn-success" onclick="loadNormalScenario()">Load Normal Scenario</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>📊 Risk Assessment Guide</h2>
+                
+                <div class="risk-indicator risk-low">
+                    <h3>🟢 LOW RISK (0-30%)</h3>
+                    <p>Grid stable, no immediate action needed</p>
+                </div>
+                
+                <div class="risk-indicator risk-medium">
+                    <h3>🟡 MEDIUM RISK (30-60%)</h3>
+                    <p>Monitor closely, prepare contingency plans</p>
+                </div>
+                
+                <div class="risk-indicator risk-high">
+                    <h3>🔴 HIGH RISK (60-100%)</h3>
+                    <p>Load shedding likely required</p>
+                </div>
+
+                <h3>Key Parameters:</h3>
+                <ul>
+                    <li><strong>Grid Frequency:</strong> Critical stability indicator</li>
+                    <li><strong>Voltage Level:</strong> Power quality measure</li>
+                    <li><strong>Reserve Margin:</strong> Available capacity buffer</li>
+                    <li><strong>Load-Generation Balance:</strong> Supply-demand match</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing grid conditions... Assessing load shedding risk.</p>
+        </div>
+
+        <div class="card" id="resultsCard" style="display: none;">
+            <h2>📈 Load Shedding Analysis</h2>
+            
+            <div id="riskDisplay">
+                <!-- Dynamic risk display will be inserted here -->
+            </div>
+
+            <div id="recommendations">
+                <h3>🛠️ Recommended Actions</h3>
+                <div id="actionList"></div>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>📋 Parameter Analysis</h3>
+                    <div id="parameterAnalysis"></div>
+                </div>
+                
+                <div class="card">
+                    <h3>🔍 Model Information</h3>
+                    <div id="modelInfo"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🚨 Emergency Procedures</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Stage 1 Alert</h3>
+                    <p><strong>Risk: 30-50%</strong></p>
+                    <ul>
+                        <li>Increase spinning reserves</li>
+                        <li>Alert industrial consumers</li>
+                        <li>Prepare emergency generators</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3>Stage 2 Alert</h3>
+                    <p><strong>Risk: 50-70%</strong></p>
+                    <ul>
+                        <li>Voluntary load reduction</li>
+                        <li>Activate demand response</li>
+                        <li>Import emergency power</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3>Stage 3 Alert</h3>
+                    <p><strong>Risk: 70-100%</strong></p>
+                    <ul>
+                        <li>Mandatory load shedding</li>
+                        <li>Rotating blackouts</li>
+                        <li>Grid islanding procedures</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set current hour in dropdown
+        document.getElementById('hour').value = new Date().getHours();
+
+        function loadCriticalScenario() {
+            document.getElementById('gridFrequency').value = '59.5';
+            document.getElementById('voltageLevel').value = '0.88';
+            document.getElementById('generationCapacity').value = '4800';
+            document.getElementById('loadDemand').value = '5200';
+            document.getElementById('reserveMargin').value = '5.0';
+            document.getElementById('isPeakHour').checked = true;
+        }
+
+        function loadNormalScenario() {
+            document.getElementById('gridFrequency').value = '60.0';
+            document.getElementById('voltageLevel').value = '1.02';
+            document.getElementById('generationCapacity').value = '5500';
+            document.getElementById('loadDemand').value = '5000';
+            document.getElementById('reserveMargin').value = '12.0';
+            document.getElementById('isPeakHour').checked = false;
+        }
+
+        document.getElementById('sheddingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const gridData = {
+                grid_frequency: parseFloat(document.getElementById('gridFrequency').value),
+                voltage_level: parseFloat(document.getElementById('voltageLevel').value),
+                generation_capacity: parseFloat(document.getElementById('generationCapacity').value),
+                load_demand: parseFloat(document.getElementById('loadDemand').value),
+                reserve_margin: parseFloat(document.getElementById('reserveMargin').value) / 100, // Convert to decimal
+                hour: parseInt(document.getElementById('hour').value),
+                is_peak_hour: document.getElementById('isPeakHour').checked
+            };
+
+            // Validate inputs
+            if (gridData.grid_frequency < 59.0 || gridData.grid_frequency > 61.0) {
+                alert('Grid frequency must be between 59.0 and 61.0 Hz');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultsCard').style.display = 'none';
+
+            try {
+                const response = await fetch('http://localhost:8000/api/v1/predict/load-shedding', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(gridData)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    displayResults(result, gridData);
+                } else {
+                    throw new Error(result.detail || 'Analysis failed');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+
+        function displayResults(result, gridData) {
+            const probability = result.shedding_probability;
+            const sheddingRequired = result.shedding_required;
+            
+            // Determine risk level and color
+            let riskLevel, riskClass, riskColor;
+            if (probability < 0.3) {
+                riskLevel = 'LOW';
+                riskClass = 'risk-low';
+                riskColor = '#28a745';
+            } else if (probability < 0.6) {
+                riskLevel = 'MEDIUM';
+                riskClass = 'risk-medium';
+                riskColor = '#ffc107';
+            } else {
+                riskLevel = 'HIGH';
+                riskClass = 'risk-high';
+                riskColor = '#dc3545';
+            }
+
+            // Display risk assessment
+            document.getElementById('riskDisplay').innerHTML = `
+                <div class="${riskClass}" style="text-align: center; padding: 20px;">
+                    <h2 style="margin: 0; font-size: 2em;">${(probability * 100).toFixed(1)}%</h2>
+                    <h3>${riskLevel} RISK LEVEL</h3>
+                    <p><strong>Load Shedding Required:</strong> ${sheddingRequired ? 'YES 🚨' : 'NO ✅'}</p>
+                    <p><strong>AI Model Used:</strong> ${result.model_used ? 'Yes' : 'No (Fallback)'}</p>
+                </div>
+            `;
+
+            // Display recommendations
+            let actionsHTML = '';
+            if (sheddingRequired) {
+                actionsHTML += `
+                    <div class="alert-box alert-danger">
+                        <h4>🚨 IMMEDIATE ACTION REQUIRED</h4>
+                        <p>Load shedding is necessary to prevent grid collapse</p>
+                    </div>
+                    <div class="recommendation">Activate Stage ${probability > 0.8 ? '3' : probability > 0.6 ? '2' : '1'} load shedding protocol</div>
+                `;
+            } else if (probability > 0.4) {
+                actionsHTML += `
+                    <div class="alert-box alert-warning">
+                        <h4>⚠️ MONITOR CLOSELY</h4>
+                        <p>Grid conditions are deteriorating</p>
+                    </div>
+                `;
+            } else {
+                actionsHTML += `
+                    <div class="alert-box alert-success">
+                        <h4>✅ GRID STABLE</h4>
+                        <p>No immediate load shedding required</p>
+                    </div>
+                `;
+            }
+
+            actionsHTML += `
+                <div class="recommendation">${result.recommended_action}</div>
+                <div class="recommendation">Increase monitoring frequency to every 5 minutes</div>
+                <div class="recommendation">Alert system operators of current risk level</div>
+            `;
+
+            document.getElementById('actionList').innerHTML = actionsHTML;
+
+            // Display parameter analysis
+            document.getElementById('parameterAnalysis').innerHTML = `
+                <p><strong>Grid Frequency:</strong> ${gridData.grid_frequency} Hz 
+                ${gridData.grid_frequency < 59.8 ? '❌ (Low)' : gridData.grid_frequency > 60.2 ? '❌ (High)' : '✅ (Normal)'}</p>
+                
+                <p><strong>Voltage Level:</strong> ${gridData.voltage_level} pu 
+                ${gridData.voltage_level < 0.95 ? '❌ (Low)' : gridData.voltage_level > 1.05 ? '❌ (High)' : '✅ (Normal)'}</p>
+                
+                <p><strong>Reserve Margin:</strong> ${(gridData.reserve_margin * 100).toFixed(1)}% 
+                ${gridData.reserve_margin < 0.1 ? '❌ (Critical)' : gridData.reserve_margin < 0.15 ? '⚠️ (Low)' : '✅ (Adequate)'}</p>
+                
+                <p><strong>Load-Generation Balance:</strong> 
+                ${gridData.load_demand > gridData.generation_capacity ? '❌ Deficit' : '✅ Surplus'}</p>
+                
+                <p><strong>Deficit/Surplus:</strong> ${(gridData.generation_capacity - gridData.load_demand).toFixed(0)} MW</p>
+            `;
+
+            // Display model information
+            document.getElementById('modelInfo').innerHTML = `
+                <p><strong>Model Used:</strong> ${result.model_used ? 'AI Neural Network' : 'Rule-based System'}</p>
+                <p><strong>Confidence:</strong> ${(result.shedding_probability * 100).toFixed(1)}%</p>
+                <p><strong>Analysis Time:</strong> ${new Date().toLocaleTimeString()}</p>
+                <p><strong>Peak Hour:</strong> ${gridData.is_peak_hour ? 'Yes' : 'No'}</p>
+            `;
+
+            // Show results
+            document.getElementById('resultsCard').style.display = 'block';
+        }
+
+        // Load normal scenario on page load
+        window.addEventListener('load', loadNormalScenario);
+    </script>
+</body>
+</html>

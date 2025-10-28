@@ -1,0 +1,11 @@
+timestamp,area_id,area_name,load_demand_mw,residential_load_mw,commercial_load_mw,industrial_load_mw,temperature_c,hour,day_of_week,is_weekend
+2025-10-06 09:00:00,area_1_urban_metro,Urban Metropolitan,6249.54,2765.22,1727.23,1739.25,8.8,9,0,False
+2025-10-06 09:00:00,area_2_industrial,Industrial Zone,12892.55,2325.05,3202.98,7214.37,-0.0,8,0,False
+2025-10-06 10:00:00,area_1_urban_metro,Urban Metropolitan,5816.45,2412.73,1859.51,1540.05,9.7,10,0,False
+2025-10-06 10:00:00,area_2_industrial,Industrial Zone,11656.39,2061.95,2447.7,6981.94,-1.0,9,0,False
+2025-10-06 10:00:00,area_1_urban_metro,Urban Metropolitan,5311.26,2268.81,1601.04,1441.41,11.2,10,0,False
+2025-10-06 10:00:00,area_2_industrial,Industrial Zone,12183.67,2449.2,2787.03,6763.18,-2.3,9,0,False
+2025-10-06 10:00:00,area_1_urban_metro,Urban Metropolitan,5532.99,1960.76,1763.21,1789.04,8.7,10,0,False
+2025-10-06 10:00:00,area_2_industrial,Industrial Zone,11615.55,2192.05,3538.82,5767.04,2.2,9,0,False
+2025-10-06 10:00:00,area_1_urban_metro,Urban Metropolitan,5237.52,2124.55,1618.41,1494.56,14.5,10,0,False
+2025-10-06 10:00:00,area_2_industrial,Industrial Zone,11923.4,2386.59,2745.27,6657.13,1.0,9,0,False

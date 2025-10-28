@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Theft Detection - Smart Grid</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
+        .btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin: 10px 0; }
+        .btn:hover { opacity: 0.9; }
+        .btn-danger { background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); }
+        .result { margin: 20px 0; padding: 20px; border-radius: 8px; display: none; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; }
+        .warning { background: #fff3cd; border: 1px solid #ffeaa7; }
+        .danger { background: #f8d7da; border: 1px solid #f5c6cb; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .risk-card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .risk-high { border-left: 4px solid #dc3545; }
+        .risk-medium { border-left: 4px solid #ffc107; }
+        .risk-low { border-left: 4px solid #28a745; }
+        .probability-bar { background: #e9ecef; border-radius: 10px; margin: 15px 0; height: 30px; position: relative; }
+        .probability-fill { height: 100%; border-radius: 10px; transition: width 0.5s ease; }
+        .probability-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: bold; color: #333; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        .status-indicator { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+        .status-safe { background: #28a745; }
+        .status-warning { background: #ffc107; }
+        .status-danger { background: #dc3545; }
+        .customer-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .customer-table th, .customer-table td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        .customer-table th { background: #f8f9fa; font-weight: bold; }
+        .customer-table tr:hover { background: #f5f5f5; }
+        .risk-badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .risk-high-badge { background: #f8d7da; color: #721c24; }
+        .risk-medium-badge { background: #fff3cd; color: #856404; }
+        .risk-low-badge { background: #d4edda; color: #155724; }
+        @media (max-width: 768px) { 
+            .grid-2, .grid-3 { grid-template-columns: 1fr; } 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🕵️ Electricity Theft Detection</h1>
+        <p>Detect abnormal consumption patterns and potential electricity theft</p>
+        
+        <!-- Single Customer Analysis -->
+        <div class="risk-card">
+            <h2>🔍 Single Customer Analysis</h2>
+            <form id="singleCustomerForm">
+                {% csrf_token %}
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="consumption_change">Consumption Change (%):</label>
+                        <input type="number" id="consumption_change" name="consumption_change" value="-35" step="0.1" required>
+                        <small>Positive = increase, Negative = decrease</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="voltage_anomalies">Voltage Anomalies:</label>
+                        <input type="number" id="voltage_anomalies" name="voltage_anomalies" value="3" step="1" min="0" required>
+                        <small>Number of anomalies detected</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="load_factor">Load Factor:</label>
+                        <input type="number" id="load_factor" name="load_factor" value="0.45" step="0.01" min="0" max="1" required>
+                        <small>Average load / Peak load (0-1)</small>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="neighbor_correlation">Neighbor Correlation:</label>
+                        <input type="number" id="neighbor_correlation" name="neighbor_correlation" value="0.2" step="0.01" min="0" max="1" required>
+                        <small>Correlation with similar customers</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="usage_pattern_change">Usage Pattern Change:</label>
+                        <input type="number" id="usage_pattern_change" name="usage_pattern_change" value="0.6" step="0.01" min="0" max="1" required>
+                        <small>Change in usage pattern (0-1)</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="payment_delinquency">Late Payments:</label>
+                        <input type="number" id="payment_delinquency" name="payment_delinquency" value="2" step="1" min="0" required>
+                        <small>Number of late payments</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">🔍 Analyze Customer</button>
+            </form>
+        </div>
+
+        <div id="singleResult" class="result"></div>
+
+        <!-- Batch Analysis -->
+        <div class="risk-card" style="margin-top: 30px;">
+            <h2>📊 Batch Customer Analysis</h2>
+            <p>Analyze multiple customers at once (demo with sample data)</p>
+            <button class="btn" onclick="analyzeBatchCustomers()">📈 Analyze Sample Batch</button>
+        </div>
+
+        <div id="batchResult" class="result"></div>
+
+        <!-- Investigation Panel -->
+        <div class="risk-card risk-high" style="display: none;" id="investigationPanel">
+            <h3>🚨 High-Risk Investigation Required</h3>
+            <div class="grid-2">
+                <div>
+                    <h4>Investigation Steps:</h4>
+                    <ol>
+                        <li>Schedule physical inspection</li>
+                        <li>Verify meter functionality</li>
+                        <li>Check for tampering evidence</li>
+                        <li>Review historical patterns</li>
+                        <li>Interview customer if needed</li>
+                    </ol>
+                </div>
+                <div>
+                    <h4>Documentation:</h4>
+                    <ul>
+                        <li>Take timestamped photos</li>
+                        <li>Record meter readings</li>
+                        <li>Document any tampering</li>
+                        <li>Complete investigation report</li>
+                    </ul>
+                </div>
+            </div>
+            <button class="btn btn-danger" onclick="scheduleInspection()">📋 Schedule Inspection</button>
+        </div>
+    </div>
+
+    <script>
+        // Single Customer Analysis
+        document.getElementById('singleCustomerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {
+                consumption_change: parseFloat(formData.get('consumption_change')),
+                voltage_anomalies: parseFloat(formData.get('voltage_anomalies')),
+                load_factor: parseFloat(formData.get('load_factor')),
+                neighbor_correlation: parseFloat(formData.get('neighbor_correlation')),
+                usage_pattern_change: parseFloat(formData.get('usage_pattern_change')),
+                payment_delinquency: parseInt(formData.get('payment_delinquency'))
+            };
+            
+            const resultDiv = document.getElementById('singleResult');
+            const investigationPanel = document.getElementById('investigationPanel');
+            resultDiv.style.display = 'none';
+            investigationPanel.style.display = 'none';
+            
+            try {
+                const response = await fetch('/predict/theft-detection/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.error) {
+                    resultDiv.innerHTML = `<div class="error"><h3>❌ Error</h3><p>${result.error}</p></div>`;
+                    resultDiv.className = 'result error';
+                } else {
+                    const probabilityPercent = (result.theft_probability * 100).toFixed(1);
+                    const riskLevel = result.risk_level.toLowerCase();
+                    const riskClass = `risk-${riskLevel}`;
+                    const statusClass = riskLevel === 'high' ? 'status-danger' : riskLevel === 'medium' ? 'status-warning' : 'status-safe';
+                    
+                    let probabilityColor = '#28a745';
+                    if (result.theft_probability > 0.7) probabilityColor = '#dc3545';
+                    else if (result.theft_probability > 0.4) probabilityColor = '#ffc107';
+                    
+                    resultDiv.innerHTML = `
+                        <div class="${riskLevel === 'high' ? 'danger' : riskLevel === 'medium' ? 'warning' : 'success'}">
+                            <h2>
+                                <span class="status-indicator ${statusClass}"></span>
+                                Theft Detection Results
+                            </h2>
+                            <div class="risk-card ${riskClass}">
+                                <h3>Risk Level: <span class="risk-badge risk-${riskLevel}-badge">${result.risk_level}</span></h3>
+                                
+                                <div class="probability-bar">
+                                    <div class="probability-fill" style="width: ${probabilityPercent}%; background: ${probabilityColor};"></div>
+                                    <div class="probability-text">${probabilityPercent}% Probability of Theft</div>
+                                </div>
+                                
+                                <p><strong>Recommended Action:</strong> ${result.recommended_action}</p>
+                                <p><strong>Model Used:</strong> ${result.model_used ? 'AI Model' : 'Rule-based'}</p>
+                                
+                                <div class="grid-3">
+                                    <div>
+                                        <h4>📊 Input Features:</h4>
+                                        <p>Consumption Change: ${data.consumption_change}%</p>
+                                        <p>Voltage Anomalies: ${data.voltage_anomalies}</p>
+                                        <p>Load Factor: ${data.load_factor}</p>
+                                    </div>
+                                    <div>
+                                        <p>Neighbor Correlation: ${data.neighbor_correlation}</p>
+                                        <p>Pattern Change: ${data.usage_pattern_change}</p>
+                                        <p>Late Payments: ${data.payment_delinquency}</p>
+                                    </div>
+                                    <div>
+                                        <h4>🚩 Risk Factors:</h4>
+                                        <p>${data.consumption_change < -20 ? '❌ Significant consumption drop' : '✅ Normal consumption'}</p>
+                                        <p>${data.voltage_anomalies > 2 ? '❌ Multiple voltage anomalies' : '✅ Stable voltage'}</p>
+                                        <p>${data.load_factor < 0.5 ? '❌ Low load factor' : '✅ Good load factor'}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    resultDiv.className = `result ${riskLevel === 'high' ? 'danger' : riskLevel === 'medium' ? 'warning' : 'success'}`;
+                    
+                    // Show investigation panel for high risk
+                    if (riskLevel === 'high') {
+                        investigationPanel.style.display = 'block';
+                    }
+                }
+                
+                resultDiv.style.display = 'block';
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error"><h3>❌ Request Failed</h3><p>${error}</p></div>`;
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+            }
+        });
+
+        // Batch Analysis
+        async function analyzeBatchCustomers() {
+            const resultDiv = document.getElementById('batchResult');
+            resultDiv.style.display = 'none';
+            
+            try {
+                // Sample batch data
+                const batchData = {
+                    customer_data: [
+                        {
+                            id: "CUST001",
+                            consumption_change: -15,
+                            voltage_anomalies: 1,
+                            load_factor: 0.65,
+                            neighbor_correlation: 0.7,
+                            usage_pattern_change: 0.2,
+                            payment_delinquency: 0
+                        },
+                        {
+                            id: "CUST002", 
+                            consumption_change: -45,
+                            voltage_anomalies: 5,
+                            load_factor: 0.3,
+                            neighbor_correlation: 0.1,
+                            usage_pattern_change: 0.8,
+                            payment_delinquency: 3
+                        },
+                        {
+                            id: "CUST003",
+                            consumption_change: 10,
+                            voltage_anomalies: 0,
+                            load_factor: 0.75,
+                            neighbor_correlation: 0.8,
+                            usage_pattern_change: 0.1,
+                            payment_delinquency: 0
+                        },
+                        {
+                            id: "CUST004",
+                            consumption_change: -35,
+                            voltage_anomalies: 2,
+                            load_factor: 0.4,
+                            neighbor_correlation: 0.3,
+                            usage_pattern_change: 0.6,
+                            payment_delinquency: 1
+                        }
+                    ]
+                };
+                
+                const response = await fetch('/detect/theft/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(batchData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.error) {
+                    resultDiv.innerHTML = `<div class="error"><h3>❌ Error</h3><p>${result.error}</p></div>`;
+                    resultDiv.className = 'result error';
+                } else {
+                    let tableHTML = `
+                        <div class="success">
+                            <h2>📊 Batch Analysis Results</h2>
+                            <p><strong>Total Customers:</strong> ${result.alerts.length}</p>
+                            <p><strong>High Risk Customers:</strong> ${result.high_risk_customers}</p>
+                            <p><strong>Model Used:</strong> ${result.model_used ? 'AI Model' : 'Rule-based'}</p>
+                            
+                            <table class="customer-table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer ID</th>
+                                        <th>Theft Probability</th>
+                                        <th>Risk Level</th>
+                                        <th>Recommended Action</th>
+                                        <th>Model Used</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    
+                    result.alerts.forEach(alert => {
+                        const riskBadge = `<span class="risk-badge risk-${alert.risk_level.toLowerCase()}-badge">${alert.risk_level}</span>`;
+                        tableHTML += `
+                            <tr>
+                                <td>${alert.customer_id}</td>
+                                <td>${(alert.theft_probability * 100).toFixed(1)}%</td>
+                                <td>${riskBadge}</td>
+                                <td>${alert.recommended_action}</td>
+                                <td>${alert.model_used ? 'AI' : 'Rules'}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    tableHTML += `
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    
+                    resultDiv.innerHTML = tableHTML;
+                    resultDiv.className = 'result success';
+                }
+                
+                resultDiv.style.display = 'block';
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error"><h3>❌ Request Failed</h3><p>${error}</p></div>`;
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+            }
+        }
+
+        function scheduleInspection() {
+            const customerId = "CURRENT_CUSTOMER"; // In real app, get from form
+            if (confirm(`Schedule inspection for customer ${customerId}?`)) {
+                alert(`Inspection scheduled for customer ${customerId}. Investigation team notified.`);
+            }
+        }
+
+        // Set sample suspicious values
+        document.getElementById('consumption_change').addEventListener('input', function() {
+            const value = parseFloat(this.value);
+            if (value < -30) {
+                this.style.borderColor = '#dc3545';
+                this.style.backgroundColor = '#f8d7da';
+            } else if (value < -15) {
+                this.style.borderColor = '#ffc107';
+                this.style.backgroundColor = '#fff3cd';
+            } else {
+                this.style.borderColor = '#28a745';
+                this.style.backgroundColor = '#d4edda';
+            }
+        });
+    </script><script>
+    // Single Customer Analysis
+    document.getElementById('singleCustomerForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const data = {
+            consumption_change: parseFloat(formData.get('consumption_change')),
+            voltage_anomalies: parseFloat(formData.get('voltage_anomalies')),
+            load_factor: parseFloat(formData.get('load_factor')),
+            neighbor_correlation: parseFloat(formData.get('neighbor_correlation')),
+            usage_pattern_change: parseFloat(formData.get('usage_pattern_change')),
+            payment_delinquency: parseInt(formData.get('payment_delinquency'))
+        };
+        
+        const resultDiv = document.getElementById('singleResult');
+        const investigationPanel = document.getElementById('investigationPanel');
+        resultDiv.style.display = 'none';
+        investigationPanel.style.display = 'none';
+        
+        try {
+            console.log("🔄 Sending theft detection request...");
+            
+            const response = await fetch('/api/predict/theft-detection/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': getCSRFToken()
+                },
+                body: JSON.stringify(data)
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const result = await response.json();
+            console.log("✅ Received response:", result);
+            
+            if (result.error) {
+                resultDiv.innerHTML = `<div class="error"><h3>❌ Error</h3><p>${result.error}</p></div>`;
+                resultDiv.className = 'result error';
+            } else {
+                displaySingleResult(result, data, resultDiv);
+                
+                // Show investigation panel for high risk
+                if (result.risk_level === 'HIGH') {
+                    investigationPanel.style.display = 'block';
+                }
+            }
+            
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+            
+        } catch (error) {
+            console.error("❌ Request failed:", error);
+            resultDiv.innerHTML = `<div class="error"><h3>❌ Request Failed</h3><p>${error.message}</p><p>Please check if the backend server is running.</p></div>`;
+            resultDiv.className = 'result error';
+            resultDiv.style.display = 'block';
+        }
+    });
+
+    // Batch Analysis
+    async function analyzeBatchCustomers() {
+        const resultDiv = document.getElementById('batchResult');
+        resultDiv.style.display = 'none';
+        
+        try {
+            console.log("🔄 Sending batch theft detection request...");
+            
+            // Sample batch data
+            const batchData = {
+                customer_data: [
+                    {
+                        id: "CUST001",
+                        consumption_change: -15,
+                        voltage_anomalies: 1,
+                        load_factor: 0.65,
+                        neighbor_correlation: 0.7,
+                        usage_pattern_change: 0.2,
+                        payment_delinquency: 0
+                    },
+                    {
+                        id: "CUST002", 
+                        consumption_change: -45,
+                        voltage_anomalies: 5,
+                        load_factor: 0.3,
+                        neighbor_correlation: 0.1,
+                        usage_pattern_change: 0.8,
+                        payment_delinquency: 3
+                    },
+                    {
+                        id: "CUST003",
+                        consumption_change: 10,
+                        voltage_anomalies: 0,
+                        load_factor: 0.75,
+                        neighbor_correlation: 0.8,
+                        usage_pattern_change: 0.1,
+                        payment_delinquency: 0
+                    },
+                    {
+                        id: "CUST004",
+                        consumption_change: -35,
+                        voltage_anomalies: 2,
+                        load_factor: 0.4,
+                        neighbor_correlation: 0.3,
+                        usage_pattern_change: 0.6,
+                        payment_delinquency: 1
+                    }
+                ]
+            };
+            
+            const response = await fetch('/api/detect/theft/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': getCSRFToken()
+                },
+                body: JSON.stringify(batchData)
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const result = await response.json();
+            console.log("✅ Received batch response:", result);
+            
+            if (result.error) {
+                resultDiv.innerHTML = `<div class="error"><h3>❌ Error</h3><p>${result.error}</p></div>`;
+                resultDiv.className = 'result error';
+            } else {
+                displayBatchResult(result, resultDiv);
+            }
+            
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+            
+        } catch (error) {
+            console.error("❌ Batch request failed:", error);
+            resultDiv.innerHTML = `<div class="error"><h3>❌ Request Failed</h3><p>${error.message}</p></div>`;
+            resultDiv.className = 'result error';
+            resultDiv.style.display = 'block';
+        }
+    }
+
+    // Helper function to get CSRF token
+    function getCSRFToken() {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+        return csrfToken ? csrfToken.value : '';
+    }
+
+    // Helper function to display single result
+    function displaySingleResult(result, data, resultDiv) {
+        const probabilityPercent = (result.theft_probability * 100).toFixed(1);
+        const riskLevel = result.risk_level.toLowerCase();
+        const riskClass = `risk-${riskLevel}`;
+        const statusClass = riskLevel === 'high' ? 'status-danger' : riskLevel === 'medium' ? 'status-warning' : 'status-safe';
+        
+        let probabilityColor = '#28a745';
+        if (result.theft_probability > 0.7) probabilityColor = '#dc3545';
+        else if (result.theft_probability > 0.4) probabilityColor = '#ffc107';
+        
+        resultDiv.innerHTML = `
+            <div class="${riskLevel === 'high' ? 'danger' : riskLevel === 'medium' ? 'warning' : 'success'}">
+                <h2>
+                    <span class="status-indicator ${statusClass}"></span>
+                    Theft Detection Results
+                </h2>
+                <div class="risk-card ${riskClass}">
+                    <h3>Risk Level: <span class="risk-badge risk-${riskLevel}-badge">${result.risk_level}</span></h3>
+                    
+                    <div class="probability-bar">
+                        <div class="probability-fill" style="width: ${probabilityPercent}%; background: ${probabilityColor};"></div>
+                        <div class="probability-text">${probabilityPercent}% Probability of Theft</div>
+                    </div>
+                    
+                    <p><strong>Recommended Action:</strong> ${result.recommended_action}</p>
+                    <p><strong>Model Used:</strong> ${result.model_used ? 'AI Model' : 'Rule-based System'}</p>
+                    ${result.fallback_used ? '<p><em>⚠️ Using fallback system - backend may be unavailable</em></p>' : ''}
+                    
+                    <div class="grid-3">
+                        <div>
+                            <h4>📊 Input Features:</h4>
+                            <p>Consumption Change: ${data.consumption_change}%</p>
+                            <p>Voltage Anomalies: ${data.voltage_anomalies}</p>
+                            <p>Load Factor: ${data.load_factor}</p>
+                        </div>
+                        <div>
+                            <p>Neighbor Correlation: ${data.neighbor_correlation}</p>
+                            <p>Pattern Change: ${data.usage_pattern_change}</p>
+                            <p>Late Payments: ${data.payment_delinquency}</p>
+                        </div>
+                        <div>
+                            <h4>🚩 Risk Factors:</h4>
+                            <p>${data.consumption_change < -20 ? '❌ Significant consumption drop' : '✅ Normal consumption'}</p>
+                            <p>${data.voltage_anomalies > 2 ? '❌ Multiple voltage anomalies' : '✅ Stable voltage'}</p>
+                            <p>${data.load_factor < 0.5 ? '❌ Low load factor' : '✅ Good load factor'}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        resultDiv.className = `result ${riskLevel === 'high' ? 'danger' : riskLevel === 'medium' ? 'warning' : 'success'}`;
+    }
+
+    // Helper function to display batch result
+    function displayBatchResult(result, resultDiv) {
+        let tableHTML = `
+            <div class="success">
+                <h2>📊 Batch Analysis Results</h2>
+                <p><strong>Total Customers:</strong> ${result.alerts.length}</p>
+                <p><strong>High Risk Customers:</strong> ${result.high_risk_customers}</p>
+                <p><strong>Model Used:</strong> ${result.model_used ? 'AI Model' : 'Rule-based System'}</p>
+                
+                <table class="customer-table">
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Theft Probability</th>
+                            <th>Risk Level</th>
+                            <th>Recommended Action</th>
+                            <th>Model Used</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+        
+        result.alerts.forEach(alert => {
+            const riskBadge = `<span class="risk-badge risk-${alert.risk_level.toLowerCase()}-badge">${alert.risk_level}</span>`;
+            tableHTML += `
+                <tr>
+                    <td>${alert.customer_id}</td>
+                    <td>${(alert.theft_probability * 100).toFixed(1)}%</td>
+                    <td>${riskBadge}</td>
+                    <td>${alert.recommended_action}</td>
+                    <td>${alert.model_used ? 'AI' : 'Rules'}</td>
+                </tr>
+            `;
+        });
+        
+        tableHTML += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+        
+        resultDiv.innerHTML = tableHTML;
+        resultDiv.className = 'result success';
+    }
+
+    function scheduleInspection() {
+        const customerId = "CURRENT_CUSTOMER";
+        if (confirm(`Schedule inspection for customer ${customerId}?`)) {
+            alert(`Inspection scheduled for customer ${customerId}. Investigation team notified.`);
+        }
+    }
+
+    // Visual feedback for input fields
+    document.getElementById('consumption_change').addEventListener('input', function() {
+        const value = parseFloat(this.value);
+        if (value < -30) {
+            this.style.borderColor = '#dc3545';
+            this.style.backgroundColor = '#f8d7da';
+        } else if (value < -15) {
+            this.style.borderColor = '#ffc107';
+            this.style.backgroundColor = '#fff3cd';
+        } else {
+            this.style.borderColor = '#28a745';
+            this.style.backgroundColor = '#d4edda';
+        }
+    });
+
+    // Initialize with suspicious values
+    window.addEventListener('load', function() {
+        document.getElementById('consumption_change').dispatchEvent(new Event('input'));
+    });
+</script>
+</body>
+</html>

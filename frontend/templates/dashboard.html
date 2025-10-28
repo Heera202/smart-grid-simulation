@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Grid Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
+        .model-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #667eea; }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .warning { color: #ffc107; }
+        .info { color: #17a2b8; }
+        .btn { display: inline-block; padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; margin: 5px; transition: background 0.3s; }
+        .btn:hover { background: #764ba2; }
+        .status-badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .status-loaded { background: #d4edda; color: #155724; }
+        .status-not-loaded { background: #f8d7da; color: #721c24; }
+        pre { background: #f8f9fa; padding: 15px; border-radius: 5px; overflow-x: auto; }
+        .model-item { margin: 8px 0; padding: 8px; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏭 Smart Grid AI Dashboard</h1>
+            <p>Advanced AI-powered grid management system</p>
+            <p><strong>Last Updated:</strong> {{ timestamp }}</p>
+        </div>
+
+        {% if error %}
+        <div class="card error">
+            <h2>❌ System Error</h2>
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+
+        <div class="grid">
+            <div class="card">
+                <h2>📊 System Health</h2>
+                {% if health %}
+                <p><strong>Status:</strong> <span class="success">{{ health.status|upper }}</span></p>
+                <p><strong>Version:</strong> {{ health.version }}</p>
+                <p><strong>Timestamp:</strong> {{ health.timestamp }}</p>
+                {% else %}
+                <p class="error">Unable to fetch system health</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2>🤖 AI Models Status</h2>
+                {% if models %}
+                <p><strong>Loaded Models:</strong> {{ models.total_loaded }}/6</p>
+                <div class="model-list">
+                    {% for model_name, model_data in models.metadata.items %}
+                    <div class="model-item">
+                        <strong>{{ model_name|title }}:</strong>
+                        <span class="status-badge {% if model_data.loaded %}status-loaded{% else %}status-not-loaded{% endif %}">
+                            {% if model_data.loaded %}LOADED{% else %}NOT LOADED{% endif %}
+                        </span>
+                        {% if model_data.error %}
+                        <br><small class="error">Error: {{ model_data.error }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="error">Unable to fetch model status</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🚀 AI Model Applications</h2>
+            <div class="grid">
+                <div class="model-card">
+                    <h3>💰 Price Prediction</h3>
+                    <p>Predict electricity market prices using machine learning</p>
+                    <a href="/price-prediction/" class="btn">Open Price Predictor</a>
+                </div>
+
+                <div class="model-card">
+                    <h3>🔮 Load Forecasting</h3>
+                    <p>Forecast electricity demand for the next 24-168 hours</p>
+                    <a href="/load-forecast/" class="btn">Open Load Forecaster</a>
+                </div>
+
+                <div class="model-card">
+                    <h3>⚡ Grid Balancing</h3>
+                    <p>Optimize grid operations and balance supply-demand</p>
+                    <a href="/grid-balancing/" class="btn">Open Grid Optimizer</a>
+                </div>
+
+                <div class="model-card">
+                    <h3>🧠 LSTM Forecasting</h3>
+                    <p>Advanced time series forecasting using LSTM networks</p>
+                    <a href="/lstm-forecasting/" class="btn">Open LSTM Forecaster</a>
+                </div>
+
+                <div class="model-card">
+                    <h3>🕵️ Theft Detection</h3>
+                    <p>Detect electricity theft and abnormal consumption patterns</p>
+                    <a href="/theft-detection/" class="btn">Open Theft Detector</a>
+                </div>
+
+                <div class="model-card">
+                    <h3>🔌 Load Shedding</h3>
+                    <p>Predict and manage load shedding requirements</p>
+                    <a href="/load-shedding/" class="btn">Open Load Shedding</a>
+                </div>
+            </div>
+        </div>
+
+        {% if health and models %}
+        <div class="card">
+            <h2>📋 Raw API Data</h2>
+            <details>
+                <summary>View Raw JSON Data</summary>
+                <div style="margin-top: 15px;">
+                    <h4>Health Response:</h4>
+                    <pre>{{ health_json }}</pre>
+                    
+                    <h4>Models Response:</h4>
+                    <pre>{{ models_json }}</pre>
+                </div>
+            </details>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Auto-refresh every 30 seconds
+        setTimeout(function() {
+            window.location.reload();
+        }, 30000);
+    </script>
+</body>
+</html>

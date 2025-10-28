@@ -1,0 +1,11 @@
+timestamp,area_id,wind_generation_mw,wind_capacity_mw,wind_speed_ms,capacity_factor
+2025-10-06 09:00:00,area_1_urban_metro,192.68,400,9.72,0.482
+2025-10-06 09:00:00,area_2_industrial,249.31,600,9.33,0.416
+2025-10-06 10:00:00,area_1_urban_metro,137.88,400,8.88,0.345
+2025-10-06 10:00:00,area_2_industrial,600.0,600,13.74,1.0
+2025-10-06 10:00:00,area_1_urban_metro,150.31,400,9.08,0.376
+2025-10-06 10:00:00,area_2_industrial,252.69,600,9.37,0.421
+2025-10-06 10:00:00,area_1_urban_metro,109.13,400,8.35,0.273
+2025-10-06 10:00:00,area_2_industrial,105.72,600,7.49,0.176
+2025-10-06 10:00:00,area_1_urban_metro,106.8,400,8.31,0.267
+2025-10-06 10:00:00,area_2_industrial,218.56,600,9.01,0.364

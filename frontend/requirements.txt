@@ -1,0 +1,8 @@
+Django
+djangorestframework
+requests
+python-dotenv
+celery
+redis
+plotly
+pandas

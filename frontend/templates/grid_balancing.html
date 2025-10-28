@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Grid Balancing - Smart Grid Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .btn { display: inline-block; padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; margin: 5px; transition: background 0.3s; }
+        .btn:hover { background: #764ba2; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        #results { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Grid Balancing System</h1>
+            <p>AI-powered grid balancing and optimization</p>
+            <a href="/" class="btn">← Back to Dashboard</a>
+        </div>
+
+        <div class="card">
+            <h2>Grid Balancing Parameters</h2>
+            <form id="balancingForm">
+                <div class="form-group">
+                    <label>Renewable Generation (MW):</label>
+                    <input type="number" id="renewable_generation" step="0.1" value="180.5" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Load Demand (MW):</label>
+                    <input type="number" id="load_demand" step="0.1" value="150.3" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Grid Frequency (Hz):</label>
+                    <input type="number" id="grid_frequency" step="0.01" value="59.98" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Voltage Level (pu):</label>
+                    <input type="number" id="voltage_level" step="0.01" value="0.98" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Battery State of Charge (%):</label>
+                    <input type="number" id="battery_soc" min="0" max="100" value="65" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Hour of Day:</label>
+                    <input type="number" id="hour" min="0" max="23" value="14" required>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="is_peak_hour" checked>
+                        Peak Hour
+                    </label>
+                </div>
+
+                <button type="submit" class="btn">Run Grid Balancing</button>
+            </form>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        document.getElementById('balancingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                renewable_generation: parseFloat(document.getElementById('renewable_generation').value),
+                load_demand: parseFloat(document.getElementById('load_demand').value),
+                grid_frequency: parseFloat(document.getElementById('grid_frequency').value),
+                voltage_level: parseFloat(document.getElementById('voltage_level').value),
+                battery_soc: parseFloat(document.getElementById('battery_soc').value),
+                hour: parseInt(document.getElementById('hour').value),
+                is_peak_hour: document.getElementById('is_peak_hour').checked
+            };
+
+            try {
+                const response = await fetch('/grid-balancing/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    displayResults(result);
+                } else {
+                    displayError(result.error || 'An error occurred');
+                }
+            } catch (error) {
+                displayError('Failed to connect to server: ' + error.message);
+            }
+        });
+
+        function displayResults(result) {
+            const html = `
+                <div class="card">
+                    <h2>✅ Grid Balancing Results</h2>
+                    <p><strong>Recommended Action:</strong> ${result.action}</p>
+                    <p><strong>Confidence:</strong> ${(result.confidence * 100).toFixed(1)}%</p>
+                    <p><strong>Model Used:</strong> ${result.model_used ? 'Yes' : 'No (Fallback)'}</p>
+                    ${result.recommendations && result.recommendations.length > 0 ? `
+                        <h3>Recommendations:</h3>
+                        <ul>
+                            ${result.recommendations.map(r => `<li>${r}</li>`).join('')}
+                        </ul>
+                    ` : ''}
+                </div>
+            `;
+            document.getElementById('results').innerHTML = html;
+        }
+
+        function displayError(message) {
+            document.getElementById('results').innerHTML = `
+                <div class="card" style="border-left: 4px solid #dc3545;">
+                    <h2>❌ Error</h2>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+</body>
+</html>

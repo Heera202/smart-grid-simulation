@@ -1,0 +1,17 @@
+typing-extensions
+fastapi
+uvicorn
+python-multipart
+pydantic
+pydantic-settings
+pandas
+numpy
+scikit-learn==1.6.1
+joblib
+python-jose[cryptography]
+passlib[bcrypt]
+sqlalchemy
+psycopg2-binary
+aiofiles
+xgboost
+tensorflow
